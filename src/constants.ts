@@ -18,6 +18,66 @@ const getGallery = (mainImg: string) => [
 ];
 
 export const MOCK_PROJECTS: Project[] = [
+  {
+    id: 'p1',
+    name: 'Menteng Residence',
+    category: 'Primary',
+    propertyType: 'House',
+    developer: 'Jagad Development',
+    priceRange: 'IDR 5.2 M - 12.5 M',
+    location: 'Jakarta Pusat',
+    imageUrl: IMG_MENTENG,
+    heroImage: IMG_MENTENG,
+    isHot: true,
+    isNew: true,
+    description: 'Exclusive luxury living in the heart of Jakarta Pusat. Featuring classic architecture with modern amenities.',
+    units: []
+  },
+  {
+    id: 'p2',
+    name: 'Serenity Lake Villa',
+    category: 'Secondary',
+    propertyType: 'Villa',
+    developer: 'Nature Builders',
+    priceRange: 'IDR 3.5 M - 7.2 M',
+    location: 'Bogor',
+    imageUrl: IMG_SERENITY_LAKE,
+    heroImage: IMG_SERENITY_LAKE,
+    isHot: false,
+    isNew: false,
+    description: 'A peaceful retreat by the lake in Bogor. Perfect for weekend getaways or quiet living.',
+    units: []
+  },
+  {
+    id: 'p3',
+    name: 'Lumina Apartment',
+    category: 'Primary',
+    propertyType: 'Apartment',
+    developer: 'Skyline Urban',
+    priceRange: 'IDR 850 Jt - 2.4 M',
+    location: 'Jakarta Selatan',
+    imageUrl: IMG_LUMINA,
+    heroImage: IMG_LUMINA,
+    isHot: true,
+    isNew: true,
+    description: 'Modern urban living with stunning skyline views of Jakarta Selatan. Direct access to MRT.',
+    units: []
+  },
+  {
+    id: 'p4',
+    name: 'Quartz Loft',
+    category: 'Secondary',
+    propertyType: 'House',
+    developer: 'Modernist Homes',
+    priceRange: 'IDR 1.8 M - 4.2 M',
+    location: 'Tangerang',
+    imageUrl: IMG_QUARTZ_LOFT,
+    heroImage: IMG_QUARTZ_LOFT,
+    isHot: false,
+    isNew: false,
+    description: 'Minimalist industrial lofts in Tangerang. Spacious layouts with high ceilings.',
+    units: []
+  }
 ];
 
 // Generator to ensure 5 units per project

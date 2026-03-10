@@ -1,7 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 import { MapPin, Bed, Bath, Car, Search, ArrowRight, Sparkles, User, Bot, Send } from 'lucide-react';
-import { Project, Unit } from '../types';
+import { Project, Unit, Property } from '../types';
 import { generateResponse } from '../services/geminiService';
 import { useTranslation } from 'react-i18next'; // Import useTranslation
 import { MOCK_UNITS } from '../constants'; // Import MOCK_UNITS to calculate unitCount
@@ -161,9 +161,14 @@ export const ProjectCard: React.FC<{ project: Project; unitCount?: number }> = (
 export const UnitCard: React.FC<{ unit: Unit }> = ({ unit }) => {
   const { t } = useTranslation(); // Get translation function
   return (
-    <Link to={`/unit/${unit.id}`} className="group block bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-1 h-full">
+    <Link to={'/unit/' + unit.id} className="group block bg-white rounded-2xl overflow-hidden shadow-md hover:shadow-xl transition-shadow duration-300 transform hover:-translate-y-1 h-full">
       <div className="relative h-48 overflow-hidden">
         <img src={unit.imageUrl} alt={unit.type} className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105" />
+        <div className="absolute top-3 left-3">
+            <span className={`px-3 py-1 rounded-full text-xs font-semibold text-white shadow-lg ${unit.category === 'Primary' ? 'bg-brand-cyan' : 'bg-brand-pink'}`}>
+              {unit.category}
+            </span>
+        </div>
       </div>
       <div className="p-5">
         <h3 className="text-lg font-bold text-gray-900 truncate">{unit.type}</h3>
@@ -201,3 +206,8 @@ interface SliderProps {
       />
     );
   };
+
+// --- Property Card Component ---
+export const PropertyCard: React.FC<{ property: Property }> = ({ property }) => {
+  return <UnitCard unit={property} />;
+};

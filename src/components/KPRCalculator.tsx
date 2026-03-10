@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { PieChart, Pie, Cell, ResponsiveContainer, Tooltip } from 'recharts';
 import { 
   ChevronDown, Check, Percent, RefreshCw, Lock, ArrowUpDown, Filter, Star, 
-  Building, CalendarClock, Settings, Plus, Trash2, Layers, UserPlus, ChevronLeft, ChevronRight
+  Building, CalendarClock, Settings, Plus, Trash2, Layers, UserPlus, ChevronLeft, ChevronRight, Phone
 } from 'lucide-react';
 
 // IMPORT YANG BENER DARI FILE DATA KITA
@@ -12,7 +12,10 @@ import { Bank, Product, BANKS } from '../data/kprData';
 // ==========================================
 // 1. TYPES & CONSTANTS
 // ==========================================
-interface KPRCalculatorProps { fixedHouseValue?: number; }
+interface KPRCalculatorProps { 
+  fixedHouseValue?: number;
+  unitPrice?: number;
+}
 
 const FLOATING_RATE = 11.0; 
 type TierType = 'Fixed' | 'Floating';
@@ -26,7 +29,7 @@ const formatRp = (angka: number) => angka.toLocaleString('id-ID');
 // ==========================================
 // 2. MAIN COMPONENT
 // ==========================================
-const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue }) => {
+const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue, unitPrice }) => {
   const navigate = useNavigate();
 
   // States - Modes & Selections
@@ -41,8 +44,8 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue }) => {
   const [activeCustomId, setActiveCustomId] = useState<string>('cp_1');
   
   // States - Input Values
-  const [houseValue, setHouseValue] = useState(fixedHouseValue || 1000000000);
-  const [dpAmount, setDpAmount] = useState(200000000);
+  const [houseValue, setHouseValue] = useState(unitPrice || fixedHouseValue || 1000000000);
+  const [dpAmount, setDpAmount] = useState((unitPrice || fixedHouseValue || 1000000000) * 0.2);
   const [dpMode, setDpMode] = useState<'percent' | 'amount'>('percent');
   const [tenure, setTenure] = useState(15);
   
@@ -54,11 +57,12 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue }) => {
 
   // Sync Props
   useEffect(() => {
-    if (fixedHouseValue) { 
-        setHouseValue(fixedHouseValue); 
-        setDpAmount(fixedHouseValue * 0.2); 
+    const val = unitPrice || fixedHouseValue;
+    if (val) { 
+        setHouseValue(val); 
+        setDpAmount(val * 0.2); 
     }
-  }, [fixedHouseValue]);
+  }, [unitPrice, fixedHouseValue]);
 
   useEffect(() => {
     const existing = selectedBank.products.find(p => p.name === selectedProduct.name);
@@ -188,6 +192,17 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue }) => {
 
   const inputBaseClass = "w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 font-bold text-slate-800 shadow-sm";
 
+  // Handlers for Custom Plan
+  const handleUpdateTier = (productId: string, tierId: string, field: keyof CustomTier, value: any) => {
+    setCustomProducts(prev => prev.map(p => {
+        if (p.id !== productId) return p;
+        return {
+            ...p,
+            tiers: p.tiers.map(t => t.id === tierId ? { ...t, [field]: value } : t)
+        };
+    }));
+  };
+
   return (
     <div id="kpr-calculator-main" className="bg-white rounded-[2.5rem] shadow-2xl shadow-pink-500/10 p-6 md:p-10 border border-slate-100 relative">
       
@@ -203,8 +218,17 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue }) => {
             </div>
           </div>
           <div className="bg-slate-100 p-1.5 rounded-xl flex gap-1">
-              <button onClick={() => setCalcMode('bank')} className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${calcMode === 'bank' ? 'bg-white text-pink-500 shadow-md' : 'text-slate-500 hover:text-slate-700'}`}>
+              <button 
+                onClick={() => setCalcMode('bank')} 
+                className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${calcMode === 'bank' ? 'bg-white text-pink-500 shadow-md' : 'text-slate-500 hover:text-slate-700'}`}
+              >
                   <Building size={18} /> Bank Partner
+              </button>
+              <button 
+                onClick={() => setCalcMode('custom')} 
+                className={`px-5 py-2.5 rounded-lg text-sm font-bold transition-all flex items-center gap-2 ${calcMode === 'custom' ? 'bg-white text-cyan-500 shadow-md' : 'text-slate-500 hover:text-slate-700'}`}
+              >
+                  <Settings size={18} /> Custom Plan
               </button>
           </div>
       </div>
@@ -218,7 +242,12 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue }) => {
                 {/* Bank Selector */}
                 {calcMode === 'bank' && (
                     <div>
-                        <label className="block text-sm font-bold text-slate-700 mb-3">Pilih Bank Partner</label>
+                        <div className="flex justify-between items-end mb-3">
+                            <label className="block text-sm font-bold text-slate-700">Pilih Bank Partner</label>
+                            {filterBankId !== 'all' && (
+                                <button onClick={() => setFilterBankId('all')} className="text-xs text-pink-500 font-bold hover:underline">Clear Filter</button>
+                            )}
+                        </div>
                         <div className="relative group">
                             <div ref={bankScrollRef} className="flex overflow-x-auto gap-4 pb-2 scrollbar-hide snap-x">
                                 {BANKS.map((bank) => (
@@ -250,36 +279,60 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue }) => {
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
                     {/* Kolom Input */}
                     <div className="space-y-6">
-                         <div className="relative">
-                            <label className="block text-sm font-bold text-slate-700 mb-2">Program KPR</label>
+                         {calcMode === 'bank' ? (
                             <div className="relative">
-                                <button onClick={() => setIsProductOpen(!isProductOpen)} className={`w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 transition-all flex justify-between items-center text-left shadow-sm`}>
-                                    <div className="flex flex-col">
-                                        <span className="font-bold text-slate-800">{selectedProduct.name}</span>
-                                        <span className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Fix {selectedProduct.fixedYears} Tahun</span>
-                                    </div>
-                                    <div className="flex items-center gap-3">
-                                        <div className="px-3 py-1.5 rounded-full bg-cyan-50 text-cyan-600 text-xs font-bold">{selectedProduct.rate}%</div>
-                                        <ChevronDown size={20} className="text-slate-400" />
-                                    </div>
-                                </button>
-                                {isProductOpen && (
-                                    <div className="absolute top-full left-0 w-full mt-2 bg-white border border-slate-100 rounded-xl shadow-xl z-20 overflow-hidden">
-                                        {selectedBank.products.map((prod, idx) => (
-                                            <button key={idx} onClick={() => { setSelectedProduct(prod); setIsProductOpen(false); }} className="w-full px-4 py-3 text-left hover:bg-slate-50 flex justify-between items-center border-b border-slate-50">
-                                                <span className={`font-medium ${selectedProduct.name === prod.name ? 'text-pink-500' : 'text-slate-600'}`}>{prod.name}</span>
-                                            </button>
-                                        ))}
-                                    </div>
-                                )}
+                                <label className="block text-sm font-bold text-slate-700 mb-2">Program KPR</label>
+                                <div className="relative">
+                                    <button onClick={() => setIsProductOpen(!isProductOpen)} className={`w-full px-4 py-3 rounded-xl bg-white border border-slate-200 focus:outline-none focus:ring-2 focus:ring-pink-500 transition-all flex justify-between items-center text-left shadow-sm`}>
+                                        <div className="flex flex-col">
+                                            <span className="font-bold text-slate-800">{selectedProduct.name}</span>
+                                            <span className="text-[10px] text-slate-500 font-medium uppercase tracking-wider">Fix {selectedProduct.fixedYears} Tahun</span>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <div className="px-3 py-1.5 rounded-full bg-cyan-50 text-cyan-600 text-xs font-bold">{selectedProduct.rate}%</div>
+                                            <ChevronDown size={20} className="text-slate-400" />
+                                        </div>
+                                    </button>
+                                    {isProductOpen && (
+                                        <div className="absolute top-full left-0 w-full mt-2 bg-white border border-slate-100 rounded-xl shadow-xl z-20 overflow-hidden">
+                                            {selectedBank.products.map((prod, idx) => (
+                                                <button key={idx} onClick={() => { setSelectedProduct(prod); setIsProductOpen(false); }} className="w-full px-4 py-3 text-left hover:bg-slate-50 flex justify-between items-center border-b border-slate-50">
+                                                    <span className={`font-medium ${selectedProduct.name === prod.name ? 'text-pink-500' : 'text-slate-600'}`}>{prod.name}</span>
+                                                </button>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
                             </div>
-                        </div>
+                         ) : (
+                             <div className="space-y-4">
+                                <label className="block text-sm font-bold text-slate-700">Custom Interest Tiers</label>
+                                {getActiveCustomProduct().tiers.map((tier, idx) => (
+                                    <div key={tier.id} className="p-4 bg-white rounded-xl border border-slate-200 shadow-sm space-y-3">
+                                        <div className="flex justify-between items-center">
+                                            <span className="text-xs font-bold text-slate-400 uppercase tracking-wider">Tier {idx + 1}: {tier.type}</span>
+                                            <div className="text-[10px] font-bold text-cyan-500">Bulan {tier.startMonth} - {tier.endMonth}</div>
+                                        </div>
+                                        <div className="relative">
+                                            <input 
+                                                type="number" 
+                                                step="0.1"
+                                                value={tier.rate} 
+                                                onChange={(e) => handleUpdateTier(activeCustomId, tier.id, 'rate', Number(e.target.value))}
+                                                className="w-full pl-4 pr-10 py-2 rounded-lg border border-slate-100 focus:ring-2 focus:ring-cyan-500 outline-none font-bold text-slate-700"
+                                            />
+                                            <span className="absolute right-4 top-2 text-slate-400 font-bold">%</span>
+                                        </div>
+                                    </div>
+                                ))}
+                             </div>
+                         )}
 
                         <div>
                             <label className="block text-sm font-bold text-slate-700 mb-2">Harga Properti</label>
-                            {fixedHouseValue ? (
-                                <div className="w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-bold flex justify-between">
-                                    Rp {formatRp(houseValue)} <Lock size={16}/>
+                            {unitPrice || fixedHouseValue ? (
+                                <div className="w-full px-4 py-3 rounded-xl bg-slate-100 border border-slate-200 text-slate-500 font-bold flex justify-between items-center">
+                                    Rp {formatRp(houseValue)} <Lock size={16} className="text-slate-400"/>
                                 </div>
                             ) : (
                                 <div className="relative">
@@ -314,7 +367,7 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue }) => {
                             </div>
                         </div>
 
-                        <div className="pt-2 border-t border-slate-200 mt-4">
+                        <div className="pt-2">
                              <label className="block text-sm font-bold text-slate-700 mb-4 mt-2">Lama Pinjaman: <span className="text-pink-500 text-lg">{tenure} Tahun</span></label>
                              <input type="range" min="5" max="30" value={tenure} onChange={(e) => setTenure(Number(e.target.value))} className="w-full accent-pink-500 h-2 bg-slate-200 rounded-lg cursor-pointer" />
                         </div>
@@ -365,7 +418,7 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue }) => {
 
             {/* TABEL RINGKASAN */}
             <div className="bg-white rounded-[2rem] p-6 md:p-8 border border-slate-100 shadow-sm">
-                <div className="flex items-center justify-between mb-6">
+                <div className="flex flex-col md:flex-row md:items-center justify-between mb-6 gap-4">
                     <div className="flex items-center gap-3">
                         <div className="p-2 bg-pink-50 rounded-lg text-pink-500"><CalendarClock size={24} /></div>
                         <div>
@@ -373,6 +426,12 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue }) => {
                             <p className="text-sm text-slate-500">Cek kapan cicilan Anda naik menjadi suku bunga floating.</p>
                         </div>
                     </div>
+                    <button 
+                        onClick={() => navigate('/contact')}
+                        className="flex items-center justify-center gap-2 px-6 py-3 bg-pink-500 text-white rounded-xl hover:bg-pink-600 transition-all font-bold shadow-lg shadow-pink-500/30"
+                    >
+                        <Phone size={18} /> Talk to Agent
+                    </button>
                 </div>
                 
                 <div className="overflow-x-auto rounded-xl border border-slate-100">
@@ -467,6 +526,50 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue }) => {
                 </div>
             </div>
 
+            {/* WHY USE KPR SECTION */}
+            <div className="bg-gradient-to-br from-slate-800 to-slate-900 rounded-[2rem] p-8 md:p-10 text-white shadow-xl mt-8">
+                <div className="flex flex-col md:flex-row gap-8 items-center">
+                    <div className="md:w-1/2">
+                        <h3 className="text-2xl md:text-3xl font-bold mb-4">Why use KPR?</h3>
+                        <p className="text-slate-300 text-sm leading-relaxed mb-6">
+                            KPR (Kredit Pemilikan Rumah) memungkinkan Anda memiliki rumah impian hari ini tanpa harus menunggu tabungan terkumpul penuh. Dengan skema cicilan yang fleksibel, Anda bisa mengatur keuangan dengan lebih bijak.
+                        </p>
+                        <ul className="space-y-3">
+                            <li className="flex items-center gap-3 text-sm text-slate-200">
+                                <div className="p-1 bg-cyan-500/20 rounded-full text-cyan-400"><Check size={14}/></div>
+                                Leverage aset lebih awal
+                            </li>
+                            <li className="flex items-center gap-3 text-sm text-slate-200">
+                                <div className="p-1 bg-cyan-500/20 rounded-full text-cyan-400"><Check size={14}/></div>
+                                Proteksi asuransi jiwa & properti
+                            </li>
+                            <li className="flex items-center gap-3 text-sm text-slate-200">
+                                <div className="p-1 bg-cyan-500/20 rounded-full text-cyan-400"><Check size={14}/></div>
+                                Legalitas properti lebih terjamin
+                            </li>
+                        </ul>
+                    </div>
+                    <div className="md:w-1/2 grid grid-cols-2 gap-4 w-full">
+                        <div className="bg-white/5 backdrop-blur-sm p-4 rounded-2xl border border-white/10">
+                            <div className="text-cyan-400 font-bold text-xl mb-1">01</div>
+                            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Fleksibel</div>
+                        </div>
+                        <div className="bg-white/5 backdrop-blur-sm p-4 rounded-2xl border border-white/10">
+                            <div className="text-pink-400 font-bold text-xl mb-1">02</div>
+                            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Terjangkau</div>
+                        </div>
+                        <div className="bg-white/5 backdrop-blur-sm p-4 rounded-2xl border border-white/10">
+                            <div className="text-yellow-400 font-bold text-xl mb-1">03</div>
+                            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Investasi</div>
+                        </div>
+                        <div className="bg-white/5 backdrop-blur-sm p-4 rounded-2xl border border-white/10">
+                            <div className="text-green-400 font-bold text-xl mb-1">04</div>
+                            <div className="text-xs font-bold uppercase tracking-wider text-slate-400">Aman</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
         </div>
 
         {/* --- KANAN: COMPARISON BOARD --- */}
@@ -476,13 +579,27 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue }) => {
                     <h3 className="text-xl font-bold text-slate-800 mb-1">Bandingkan Promo Bank</h3>
                     <p className="text-sm text-slate-500 mb-6">Klik kartu di bawah untuk mengubah simulasi.</p>
                     
-                    <div className="flex gap-2">
-                        <button onClick={() => setSortOption('lowestRate')} className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${sortOption === 'lowestRate' ? 'bg-pink-500 text-white shadow-md shadow-pink-500/30' : 'bg-white text-slate-500 border border-slate-200'}`}>
-                            <Percent size={14} /> Bunga Terendah
-                        </button>
-                        <button onClick={() => setSortOption('lowestPayment')} className={`flex-1 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center justify-center gap-2 ${sortOption === 'lowestPayment' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/30' : 'bg-white text-slate-500 border border-slate-200'}`}>
-                            <ArrowUpDown size={14} /> Cicilan Termurah
-                        </button>
+                    <div className="flex flex-col gap-3">
+                        <div className="relative">
+                            <select 
+                                value={filterBankId} 
+                                onChange={(e) => setFilterBankId(e.target.value)}
+                                className="w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-bold text-slate-600 outline-none focus:ring-2 focus:ring-pink-500 appearance-none shadow-sm"
+                            >
+                                <option value="all">Semua Bank Partner</option>
+                                {BANKS.map(b => <option key={b.id} value={b.id}>{b.name}</option>)}
+                            </select>
+                            <ChevronDown size={14} className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-400 pointer-events-none" />
+                        </div>
+
+                        <div className="flex gap-2">
+                            <button onClick={() => setSortOption('lowestRate')} className={`flex-1 py-2.5 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center gap-2 ${sortOption === 'lowestRate' ? 'bg-pink-500 text-white shadow-md shadow-pink-500/30' : 'bg-white text-slate-500 border border-slate-200'}`}>
+                                <Percent size={12} /> Bunga ↓
+                            </button>
+                            <button onClick={() => setSortOption('lowestPayment')} className={`flex-1 py-2.5 rounded-xl text-[10px] font-bold transition-all flex items-center justify-center gap-2 ${sortOption === 'lowestPayment' ? 'bg-cyan-500 text-white shadow-md shadow-cyan-500/30' : 'bg-white text-slate-500 border border-slate-200'}`}>
+                                <ArrowUpDown size={12} /> Cicilan ↓
+                            </button>
+                        </div>
                     </div>
                 </div>
 

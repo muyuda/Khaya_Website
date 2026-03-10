@@ -1,5 +1,6 @@
 export type PropertyCategory = 'Primary' | 'Secondary';
 export type PropertyType = 'House' | 'Apartment' | 'Ruko' | 'Villa';
+export type Property = Unit;
 
 export interface Project {
   id: string;

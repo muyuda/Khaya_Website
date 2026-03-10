@@ -3,9 +3,7 @@ import { useParams, Link } from 'react-router-dom';
 import { CheckCircle, Image, FileText, ChevronRight, MapPin, Bed, Bath, Car, ArrowLeft } from 'lucide-react';
 import { projects } from '../data/mockData';
 import { Unit } from '../types';
-import KPRCalculator from './KPR'; // Menggunakan halaman KPR sebagai komponen
-// Jika KPRCalculator export default-nya 'KPR', sesuaikan import di atas.
-// Atau jika agan punya component terpisah: import KPRCalculator from '../components/KPRCalculator';
+import KPRCalculator from '../components/KPRCalculator';
 
 const UnitDetailPage: React.FC = () => {
   const { id } = useParams<{ id: string }>();
@@ -170,11 +168,9 @@ const UnitDetailPage: React.FC = () => {
       </div>
       
       {/* --- 3. KPR CALCULATOR (Full Width) --- */}
-      {/* Note: Saya pass nilai unit.price biar otomatis keisi harganya */}
       <div id="kpr-section" className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-12 mt-12 mb-12">
            <div className="bg-white rounded-3xl p-8 border border-slate-100 shadow-sm">
-             {/* Kalau KPRCalculator agan tidak terima props, hapus property 'fixedHouseValue' */}
-             <KPRCalculator /> 
+             <KPRCalculator unitPrice={unit.price} /> 
            </div>
       </div>
 
