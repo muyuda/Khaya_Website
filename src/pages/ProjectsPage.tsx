@@ -67,13 +67,18 @@ const ProjectsPage: React.FC = () => {
     };
 
     return (
-        <div className="min-h-screen bg-slate-50 pb-20 pt-24">
-            <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-12">
-                <div className="text-center mb-10">
-                    <h1 className="text-4xl font-bold text-slate-800 tracking-tight">Discover Your Dream Property</h1>
-                    <p className="text-slate-500 mt-2 font-medium">Browse through our curated list of premium residential projects.</p>
+        <div className="min-h-screen bg-slate-50 pb-20">
+            {/* --- HERO SECTION --- */}
+            <div className="bg-white border-b border-slate-100 pt-32 pb-16 md:pt-40 md:pb-24 mb-12">
+                <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-12 text-center">
+                    <h1 className="text-4xl md:text-6xl font-extrabold text-slate-900 tracking-tight mb-4">Projects</h1>
+                    <p className="text-slate-600 text-lg md:text-xl font-medium max-w-2xl mx-auto">
+                        Find your future living space through our curated residential projects.
+                    </p>
                 </div>
+            </div>
 
+            <div className="max-w-screen-2xl mx-auto px-4 sm:px-6 lg:px-12">
                 {/* --- FILTER BAR --- */}
                 <div className="bg-white rounded-[2rem] shadow-xl shadow-slate-200/50 p-6 md:p-8 mb-12 border border-slate-100">
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">

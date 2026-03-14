@@ -249,7 +249,7 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue, unitPric
                             )}
                         </div>
                         <div className="relative group">
-                            <div ref={bankScrollRef} className="flex overflow-x-auto gap-4 pb-2 scrollbar-hide snap-x">
+                            <div ref={bankScrollRef} className="flex overflow-x-auto gap-4 pb-4 snap-x khaya-scrollbar-x">
                                 {BANKS.map((bank) => (
                                     <button key={bank.id} onClick={() => setSelectedBank(bank)} className={`flex-shrink-0 snap-center min-w-[120px] px-4 py-4 rounded-2xl border transition-all duration-300 flex flex-col items-center justify-center gap-3 ${selectedBank.id === bank.id ? 'border-pink-500 bg-pink-500 text-white shadow-lg shadow-pink-500/30' : 'border-slate-200 bg-white text-slate-600 hover:border-pink-300'}`}>
                                         {/* Fallback ke icon kalau logo kosong biar gak pecah */}
@@ -369,7 +369,14 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue, unitPric
 
                         <div className="pt-2">
                              <label className="block text-sm font-bold text-slate-700 mb-4 mt-2">Lama Pinjaman: <span className="text-pink-500 text-lg">{tenure} Tahun</span></label>
-                             <input type="range" min="5" max="30" value={tenure} onChange={(e) => setTenure(Number(e.target.value))} className="w-full accent-pink-500 h-2 bg-slate-200 rounded-lg cursor-pointer" />
+                             <input 
+                                type="range" 
+                                min="5" 
+                                max="30" 
+                                value={tenure} 
+                                onChange={(e) => setTenure(Number(e.target.value))} 
+                                className="kpr-range-slider cursor-pointer" 
+                             />
                         </div>
                     </div>
 
@@ -489,7 +496,7 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue, unitPric
                 </div>
 
                 <div className="relative overflow-hidden rounded-xl border border-slate-100 shadow-sm">
-                    <div className="overflow-x-auto max-h-[400px] overflow-y-auto scrollbar-thin scrollbar-thumb-slate-300">
+                    <div className="overflow-x-auto max-h-[400px] overflow-y-auto khaya-scrollbar-x khaya-scrollbar-y">
                         <table className="w-full text-sm text-left text-slate-600 relative">
                             <thead className="text-xs text-slate-500 uppercase bg-slate-50 sticky top-0 z-10 shadow-sm outline outline-1 outline-slate-100">
                                 <tr>
@@ -603,7 +610,7 @@ const KPRCalculator: React.FC<KPRCalculatorProps> = ({ fixedHouseValue, unitPric
                     </div>
                 </div>
 
-                <div className="flex-grow overflow-y-auto space-y-4 pr-2 max-h-[800px] scrollbar-thin scrollbar-thumb-slate-300">
+                <div className="flex-grow overflow-y-auto space-y-4 pr-3 max-h-[800px] khaya-scrollbar-y">
                      {comparisonList.map((item, idx) => {
                          const isActive = calcMode === 'bank' && selectedBank.id === item.bank.id && selectedProduct.name === item.product.name;
                          return (
