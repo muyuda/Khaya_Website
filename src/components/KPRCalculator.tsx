@@ -7,7 +7,7 @@ import {
 } from 'lucide-react';
 
 // IMPORT YANG BENER DARI FILE DATA KITA
-import { Bank, Product, BANKS } from '../data/kprData';
+import { Bank, Product, BANKS } from '../data/KprData';
 
 // ==========================================
 // 1. TYPES & CONSTANTS
