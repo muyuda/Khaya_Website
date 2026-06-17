@@ -1,4 +1,4 @@
-// src/data/kprData.ts
+// src/data/KprData.ts
 
 export interface Product {
   id: string;
